@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Вход{% endblock %}
+{% block content %}
+<div class="login card">
+<h1>🧁 {{ COMPANY }}</h1>
+<p class="muted">Вход для администратора</p>
+<form method="post">
+ <div class="field"><label>Логин</label><input name="username" autocomplete="username" required autofocus></div>
+ <div class="field"><label>Пароль</label><input name="password" type="password" autocomplete="current-password" required></div>
+ <button class="btn big" style="width:100%">Войти</button>
+</form>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Накладная №{{ sale.id }}</title>
+<style>
+body{font:14px/1.4 Arial,sans-serif;color:#000;max-width:780px;margin:20px auto;padding:0 16px}
+h1{font-size:20px;margin:0 0 4px}table{width:100%;border-collapse:collapse;margin:14px 0}
+th,td{border:1px solid #444;padding:6px 8px;text-align:left}td.n,th.n{text-align:right;white-space:nowrap}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin-top:12px}.sign{display:flex;justify-content:space-between;margin-top:40px;gap:20px}
+.sign div{flex:1;border-top:1px solid #000;padding-top:4px;font-size:12px}
+.noprint{margin-bottom:16px}.noprint button{font-size:15px;padding:8px 18px;cursor:pointer}
+@media print{.noprint{display:none}body{margin:0}}
+</style></head><body>
+<div class="noprint"><button onclick="print()">🖨 Печать</button> <a href="{{ url_for('sale_view', sale_id=sale.id) }}">← к продаже</a></div>
+<h1>Накладная №{{ sale.id }} от {{ sale.created_at|dt('%d.%m.%Y') }}</h1>
+<div class="meta">
+ <b>Поставщик:</b><span>{{ COMPANY }}</span>
+ <b>Получатель:</b><span>{{ sale.store.name }}{% if sale.store.address %}, {{ sale.store.address }}{% endif %}</span>
+ {% if sale.store.contact_person %}<b>Ответственный:</b><span>{{ sale.store.contact_person }}</span>{% endif %}
+ {% if sale.store.phone %}<b>Телефон:</b><span>{{ sale.store.phone }}</span>{% endif %}
+</div>
+<table>
+<tr><th>№</th><th>Наименование</th><th class="n">Кол-во, шт</th><th class="n">Цена</th><th class="n">Сумма</th></tr>
+{% for it in sale.items %}<tr><td>{{ loop.index }}</td><td>{{ it.product_name }}</td><td class="n">{{ it.quantity }}</td><td class="n">{{ it.price|money }}</td><td class="n">{{ it.amount|money }}</td></tr>{% endfor %}
+<tr><td colspan="4"><b>Итого</b></td><td class="n"><b>{{ sale.total|money }}</b></td></tr>
+<tr><td colspan="4">Оплачено</td><td class="n">{{ sale.paid|money }}</td></tr>
+<tr><td colspan="4">К оплате (долг)</td><td class="n"><b>{{ sale.debt|money }}</b></td></tr>
+</table>
+<div class="sign"><div>Отпустил</div><div>Получил</div></div>
+</body></html>

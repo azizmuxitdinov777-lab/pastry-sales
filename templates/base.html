@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Учёт продаж{% endblock %} — {{ COMPANY }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if session.admin %}
+<header><div class="topbar">
+  <a class="brand" href="/">🧁 {{ COMPANY }}</a>
+  {% set ep = request.endpoint or '' %}
+  <nav>
+    <a href="{{ url_for('sale_new') }}" class="new">+ Продажа</a>
+    <a href="/" class="{{ 'on' if ep=='dashboard' }}">Главная</a>
+    <a href="{{ url_for('sales') }}" class="{{ 'on' if ep in ('sales','sale_view') }}">Продажи</a>
+    <a href="{{ url_for('debts') }}" class="{{ 'on' if ep=='debts' }}">Долги</a>
+    <a href="{{ url_for('stores') }}" class="{{ 'on' if ep.startswith('store') }}">Магазины</a>
+    <a href="{{ url_for('products') }}" class="{{ 'on' if ep.startswith('product') }}">Товары</a>
+    <a href="{{ url_for('payments') }}" class="{{ 'on' if ep=='payments' }}">Оплаты</a>
+    <a href="{{ url_for('reports') }}" class="{{ 'on' if ep=='reports' }}">Отчёты</a>
+  </nav>
+  <form method="post" action="{{ url_for('logout') }}" class="inline hide-m"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sec sm">Выйти</button></form>
+</div></header>
+{% endif %}
+<main>
+{% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

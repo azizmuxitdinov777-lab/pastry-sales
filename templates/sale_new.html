@@ -1,0 +1,101 @@
+{% extends "base.html" %}{% from "_m.html" import csrf with context %}
+{% block title %}Новая продажа{% endblock %}
+{% block content %}
+<h1>Новая продажа</h1>
+{% if not products %}<div class="card">Сначала добавьте товары: <a href="{{ url_for('products') }}">Товары →</a></div>{% else %}
+<form method="post" id="saleForm">{{ csrf() }}
+<div class="card">
+ <label>Магазин</label>
+ <div class="row">
+  <input id="storeSearch" placeholder="Поиск магазина…" style="flex:1;min-width:150px">
+  <select name="store_id" id="storeSel" required style="flex:2;min-width:200px">
+   <option value="">— выберите магазин —</option>
+   {% for s in stores %}<option value="{{ s.id }}" {{ 'selected' if selected==s.id }}>{{ s.name }}{% if s.address %} — {{ s.address }}{% endif %}</option>{% endfor %}
+   <option value="new">＋ Новый магазин…</option>
+  </select>
+ </div>
+ <div id="newStore" style="display:none;margin-top:12px">
+  <div class="fields">
+   <div class="field"><label>Название магазина *</label><input name="new_name" id="newName"></div>
+   <div class="field"><label>ФИО продавца</label><input name="new_contact_person"></div>
+   <div class="field"><label>Телефон</label><input name="new_phone" type="tel"></div>
+   <div class="field"><label>Адрес</label><input name="new_address"></div>
+  </div>
+  <div class="field"><label>Дополнительно</label><input name="new_notes"></div>
+ </div>
+</div>
+
+<div class="row" style="margin-bottom:10px"><input id="prodSearch" placeholder="Поиск товара…" style="max-width:320px"></div>
+<div class="tablewrap"><table id="prodTable">
+<tr><th>Товар</th><th class="n">Цена</th><th class="n">Кол-во, шт</th><th class="n hide-m">Сумма</th></tr>
+{% for p in products %}
+<tr data-name="{{ p.name|lower }}" data-price="{{ p.price|num }}">
+ <td>{{ p.name }}</td><td class="n">{{ p.price|money }}</td>
+ <td class="n"><div class="qty"><button type="button" class="minus">−</button><input type="number" min="0" step="1" name="qty_{{ p.id }}" inputmode="numeric" placeholder="0"><button type="button" class="plus">+</button></div></td>
+ <td class="n hide-m amt">—</td>
+</tr>{% endfor %}
+</table></div>
+
+<div class="card">
+ <div class="fields">
+  <div class="field"><label>Дата и время продажи</label><input type="datetime-local" name="created_at" value="{{ now }}"></div>
+  <div class="field"><label>Комментарий</label><input name="note"></div>
+ </div>
+ <label>Оплата</label>
+ <div class="radios">
+  <label><input type="radio" name="pay_mode" value="none" checked> Без оплаты (в долг)</label>
+  <label><input type="radio" name="pay_mode" value="partial"> Частичная</label>
+  <label><input type="radio" name="pay_mode" value="full"> Полная</label>
+ </div>
+ <div id="partialBox" style="display:none;margin-top:10px;max-width:260px"><label>Сумма оплаты</label><input name="pay_amount" id="payAmount" inputmode="decimal"></div>
+</div>
+
+<div class="totalbar">
+ <div><div class="small muted">Итого (<span id="cnt">0</span> шт.)</div><div class="sum" id="total">0</div></div>
+ <div id="debtInfo" class="small"></div>
+ <span class="spacer"></span>
+ <button class="btn big">Сохранить продажу</button>
+</div>
+</form>
+<script>
+const fmt = v => v.toLocaleString('ru-RU', {maximumFractionDigits: 2}) + ' {{ CURRENCY }}';
+const rows = [...document.querySelectorAll('#prodTable tr[data-price]')];
+let total = 0;
+function recalc(){
+  total = 0; let cnt = 0;
+  rows.forEach(r => {
+    const q = parseInt(r.querySelector('input').value) || 0, p = parseFloat(r.dataset.price);
+    r.querySelector('.amt').textContent = q > 0 ? fmt(q*p) : '—';
+    r.classList.toggle('picked', q > 0);
+    total += q*p; cnt += Math.max(q,0);
+  });
+  document.getElementById('total').textContent = fmt(total);
+  document.getElementById('cnt').textContent = cnt;
+  const mode = document.querySelector('[name=pay_mode]:checked').value;
+  document.getElementById('partialBox').style.display = mode === 'partial' ? '' : 'none';
+  let paid = mode === 'full' ? total : mode === 'partial' ? (parseFloat((document.getElementById('payAmount').value||'').replace(/\s/g,'').replace(',','.')) || 0) : 0;
+  paid = Math.min(paid, total);
+  document.getElementById('debtInfo').innerHTML = total ? 'Оплата: <b>' + fmt(paid) + '</b><br>Останется долг: <b class="' + (total-paid > 0 ? 'red' : 'green') + '">' + fmt(total - paid) + '</b>' : '';
+}
+rows.forEach(r => {
+  const inp = r.querySelector('input');
+  r.querySelector('.plus').onclick = () => { inp.value = (parseInt(inp.value)||0) + 1; recalc(); };
+  r.querySelector('.minus').onclick = () => { inp.value = Math.max((parseInt(inp.value)||0) - 1, 0) || ''; recalc(); };
+  inp.oninput = recalc;
+});
+document.querySelectorAll('[name=pay_mode]').forEach(e => e.onchange = recalc);
+document.getElementById('payAmount').oninput = recalc;
+document.getElementById('prodSearch').oninput = e => { const q = e.target.value.toLowerCase(); rows.forEach(r => r.style.display = r.dataset.name.includes(q) ? '' : 'none'); };
+const sel = document.getElementById('storeSel'), opts = [...sel.options];
+document.getElementById('storeSearch').oninput = e => {
+  const q = e.target.value.toLowerCase();
+  opts.forEach(o => { if (o.value && o.value !== 'new') o.hidden = !o.text.toLowerCase().includes(q); });
+  const vis = opts.filter(o => o.value && o.value !== 'new' && !o.hidden);
+  if (q && vis.length === 1) { sel.value = vis[0].value; sel.onchange(); }
+};
+sel.onchange = () => { const n = sel.value === 'new'; document.getElementById('newStore').style.display = n ? '' : 'none'; document.getElementById('newName').required = n; };
+document.getElementById('saleForm').onsubmit = e => { if (total <= 0) { alert('Укажите количество хотя бы для одного товара'); e.preventDefault(); } };
+sel.onchange(); recalc();
+</script>
+{% endif %}
+{% endblock %}

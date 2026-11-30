@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% from "_m.html" import sales_table with context %}
+{% block title %}Продажи{% endblock %}
+{% block content %}
+<div class="row"><h1>История продаж</h1><span class="spacer"></span><a class="btn" href="{{ url_for('sale_new') }}">+ Продажа</a></div>
+<form class="filters">
+ <div class="field"><label>С</label><input type="date" name="from" value="{{ f.from or '' }}"></div>
+ <div class="field"><label>По</label><input type="date" name="to" value="{{ f.to or '' }}"></div>
+ <div class="field"><label>Магазин</label><select name="store"><option value="">Все</option>{% for s in stores %}<option value="{{ s.id }}" {{ 'selected' if f.store==s.id }}>{{ s.name }}</option>{% endfor %}</select></div>
+ <div class="field"><label>Статус</label><select name="status">
+  {% for v,t in [('','Все'),('debt','С долгом'),('unpaid','Не оплачено'),('partial','Частично'),('paid','Оплачено')] %}<option value="{{ v }}" {{ 'selected' if f.status==v }}>{{ t }}</option>{% endfor %}
+ </select></div>
+ <button class="btn sec">Показать</button><a href="{{ url_for('sales') }}" class="small">сбросить</a>
+</form>
+<div class="grid">
+ <div class="stat"><div class="l">Продаж</div><div class="v">{{ count }}</div></div>
+ <div class="stat"><div class="l">Сумма</div><div class="v">{{ sum_total|money }}</div></div>
+ <div class="stat ok"><div class="l">Оплачено</div><div class="v">{{ sum_paid|money }}</div></div>
+ <div class="stat bad"><div class="l">Долг</div><div class="v">{{ (sum_total - sum_paid)|money }}</div></div>
+</div>
+{{ sales_table(items) }}
+{% if count > items|length %}<p class="small muted">Показаны последние {{ items|length }} — уточните фильтр.</p>{% endif %}
+{% endblock %}

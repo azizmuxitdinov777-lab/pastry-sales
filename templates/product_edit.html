@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% from "_m.html" import csrf with context %}
+{% block title %}{{ p.name }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('products') }}">← Товары</a></p>
+<h1>{{ p.name }}</h1>
+<div class="cols">
+<form method="post" class="card">{{ csrf() }}
+ <div class="field"><label>Название</label><input name="name" value="{{ p.name }}" required></div>
+ <div class="field"><label>Цена, {{ CURRENCY }}</label><input name="price" value="{{ p.price|num }}" inputmode="decimal" required></div>
+ <div class="field"><label><input type="checkbox" name="active" value="1" style="width:auto" {{ 'checked' if p.active }}> Доступен для продажи</label></div>
+ <p class="small muted">Новая цена применяется только к новым продажам.</p>
+ <button class="btn">Сохранить</button>
+</form>
+<div class="card">
+ <div class="kv"><div>Продано всего</div><div>{{ sold_qty }} шт.</div><div>На сумму</div><div>{{ sold_sum|money }}</div></div>
+ <h2>История цен</h2>
+ {% for c in p.price_changes %}<div class="small">{{ c.changed_at|dt }}: {{ c.old_price|money }} → <b>{{ c.new_price|money }}</b></div>
+ {% else %}<div class="small muted">Цена не менялась</div>{% endfor %}
+</div>
+</div>
+<form method="post" action="{{ url_for('product_delete', pid=p.id) }}" onsubmit="return confirm('Удалить товар?')">{{ csrf() }}<button class="btn danger sm">Удалить товар</button></form>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% from "_m.html" import csrf with context %}
+{% block title %}Оплаты{% endblock %}
+{% block content %}
+<h1>История оплат</h1>
+<form class="filters">
+ <div class="field"><label>С</label><input type="date" name="from" value="{{ f.from or '' }}"></div>
+ <div class="field"><label>По</label><input type="date" name="to" value="{{ f.to or '' }}"></div>
+ <div class="field"><label>Магазин</label><select name="store"><option value="">Все</option>{% for s in stores %}<option value="{{ s.id }}" {{ 'selected' if f.store==s.id }}>{{ s.name }}</option>{% endfor %}</select></div>
+ <button class="btn sec">Показать</button><a href="{{ url_for('payments') }}" class="small">сбросить</a>
+</form>
+<div class="grid"><div class="stat ok"><div class="l">Сумма оплат</div><div class="v">{{ total|money }}</div></div></div>
+<div class="tablewrap"><table>
+<tr><th>Дата</th><th>Магазин</th><th>Продажа</th><th class="n">Сумма</th><th class="hide-m">Комментарий</th><th></th></tr>
+{% for p in items %}<tr><td>{{ p.paid_at|dt }}</td><td><a href="{{ url_for('store_view', sid=p.store_id) }}">{{ p.store.name }}</a></td>
+<td><a href="{{ url_for('sale_view', sale_id=p.sale_id) }}">№{{ p.sale_id }}</a></td><td class="n green">{{ p.amount|money }}</td><td class="hide-m small muted">{{ p.note }}</td>
+<td class="n"><form method="post" action="{{ url_for('payment_delete', pay_id=p.id) }}" class="inline" onsubmit="return confirm('Удалить оплату? Долг будет пересчитан.')">{{ csrf() }}<input type="hidden" name="back" value="{{ request.full_path }}"><button class="btn danger sm">✕</button></form></td></tr>
+{% else %}<tr><td colspan="6" class="muted">Оплат нет</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

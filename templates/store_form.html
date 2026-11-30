@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "_m.html" import csrf with context %}
+{% block title %}{{ s.name if s and s.id else 'Новый магазин' }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('store_view', sid=s.id) if s and s.id else url_for('stores') }}">← Назад</a></p>
+<h1>{{ 'Редактирование: ' ~ s.name if s and s.id else 'Новый магазин' }}</h1>
+<form method="post" class="card">{{ csrf() }}
+<div class="fields">
+ <div class="field"><label>Название магазина *</label><input name="name" value="{{ s.name if s }}" required></div>
+ <div class="field"><label>ФИО продавца / ответственного</label><input name="contact_person" value="{{ s.contact_person if s }}"></div>
+ <div class="field"><label>Телефон</label><input name="phone" type="tel" value="{{ s.phone if s }}"></div>
+ <div class="field"><label>Адрес</label><input name="address" value="{{ s.address if s }}"></div>
+</div>
+<div class="field"><label>Дополнительно</label><textarea name="notes">{{ s.notes if s }}</textarea></div>
+<button class="btn">Сохранить</button>
+</form>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% from "_m.html" import sales_table with context %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+<div class="row"><h1>Главная</h1><span class="spacer"></span><a class="btn big" href="{{ url_for('sale_new') }}">+ Новая продажа</a></div>
+<div class="grid">
+ <div class="stat"><div class="l">Продажи сегодня</div><div class="v">{{ today.sum|money }}</div><div class="s">{{ today.count }} шт.</div></div>
+ <div class="stat"><div class="l">Продажи за месяц</div><div class="v">{{ month.sum|money }}</div><div class="s">{{ month.count }} шт.</div></div>
+ <div class="stat bad"><div class="l">Текущий долг</div><div class="v">{{ total_debt|money }}</div><div class="s"><a href="{{ url_for('debts') }}">все должники →</a></div></div>
+ <div class="stat"><div class="l">Всего продаж</div><div class="v">{{ total_sales|money }}</div></div>
+ <div class="stat ok"><div class="l">Получено оплат</div><div class="v">{{ total_paid|money }}</div></div>
+ <div class="stat"><div class="l">Магазинов / товаров</div><div class="v">{{ stores_count }} / {{ products_count }}</div></div>
+</div>
+<div class="cols">
+ <div>
+  <h2>Последние продажи</h2>
+  {{ sales_table(recent) }}
+ </div>
+ <div>
+  <h2>Крупнейшие должники</h2>
+  <div class="tablewrap"><table>
+   <tr><th>Магазин</th><th class="n">Долг</th></tr>
+   {% for r in top_debtors %}<tr><td><a href="{{ url_for('store_view', sid=r.Store.id) }}">{{ r.Store.name }}</a></td><td class="n red">{{ r.debt|money }}</td></tr>
+   {% else %}<tr><td colspan="2" class="muted">Долгов нет 🎉</td></tr>{% endfor %}
+  </table></div>
+ </div>
+</div>
+{% if not products_count %}<div class="card">Начните с добавления товаров: <a href="{{ url_for('products') }}">Товары →</a></div>{% endif %}
+{% endblock %}

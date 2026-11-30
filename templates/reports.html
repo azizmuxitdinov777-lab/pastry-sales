@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Отчёты{% endblock %}
+{% block content %}
+<h1>Отчёты</h1>
+<form class="filters">
+ <div class="field"><label>С</label><input type="date" name="from" value="{{ d_from }}"></div>
+ <div class="field"><label>По</label><input type="date" name="to" value="{{ d_to }}"></div>
+ <button class="btn sec">Показать</button>
+ <a class="btn" href="{{ url_for('reports_export', **{'from': d_from, 'to': d_to}) }}">⬇ Excel</a>
+ <a class="btn sec" href="{{ url_for('backup') }}" title="Все данные системы в одном файле">Резервная копия</a>
+</form>
+<div class="grid">
+ <div class="stat"><div class="l">Продаж за период</div><div class="v">{{ r.count }}</div></div>
+ <div class="stat"><div class="l">Сумма продаж</div><div class="v">{{ r.total|money }}</div></div>
+ <div class="stat ok"><div class="l">Получено оплат за период</div><div class="v">{{ r.payments_in|money }}</div></div>
+ <div class="stat bad"><div class="l">Не оплачено по продажам периода</div><div class="v">{{ r.debt|money }}</div></div>
+</div>
+
+<h2>Продажи по магазинам</h2>
+<div class="tablewrap"><table>
+<tr><th>Магазин</th><th class="n">Продаж</th><th class="n">Сумма</th><th class="n hide-m">Оплачено</th><th class="n">Долг</th></tr>
+{% for x in r.by_store %}<tr><td><a href="{{ url_for('store_view', sid=x.id) }}">{{ x.name }}</a></td><td class="n">{{ x.count }}</td><td class="n">{{ x.total|money }}</td><td class="n hide-m">{{ x.paid|money }}</td><td class="n {{ 'red' if x.debt > 0 }}">{{ x.debt|money }}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">Нет продаж за период</td></tr>{% endfor %}
+{% if r.by_store %}<tr class="foot"><td>Итого</td><td class="n">{{ r.count }}</td><td class="n">{{ r.total|money }}</td><td class="n hide-m">{{ r.paid|money }}</td><td class="n">{{ r.debt|money }}</td></tr>{% endif %}
+</table></div>
+
+<h2>Продажи по товарам</h2>
+<div class="tablewrap"><table>
+<tr><th>Товар</th><th class="n">Продано, шт</th><th class="n">Сумма</th></tr>
+{% for x in r.by_product %}<tr><td>{{ x.name }}</td><td class="n">{{ x.qty }}</td><td class="n">{{ x.total|money }}</td></tr>
+{% else %}<tr><td colspan="3" class="muted">Нет продаж за период</td></tr>{% endfor %}
+{% if r.by_product %}<tr class="foot"><td>Итого</td><td class="n">{{ r.by_product|sum(attribute='qty') }}</td><td class="n">{{ r.total|money }}</td></tr>{% endif %}
+</table></div>
+
+<h2>Продажи по дням</h2>
+<div class="tablewrap"><table>
+<tr><th>Дата</th><th class="n">Продаж</th><th class="n">Сумма</th></tr>
+{% for x in r.by_day %}<tr><td><a href="{{ url_for('sales', **{'from': x.day, 'to': x.day}) }}">{{ x.day }}</a></td><td class="n">{{ x.count }}</td><td class="n">{{ x.total|money }}</td></tr>
+{% else %}<tr><td colspan="3" class="muted">Нет продаж за период</td></tr>{% endfor %}
+</table></div>
+
+<h2>Задолженности (на сегодня)</h2>
+<div class="tablewrap"><table>
+<tr><th>Магазин</th><th class="hide-m">Телефон</th><th class="n">Долг</th></tr>
+{% for x in r.debtors %}<tr><td><a href="{{ url_for('store_view', sid=x.id) }}">{{ x.name }}</a></td><td class="hide-m">{{ x.phone }}</td><td class="n red">{{ x.debt|money }}</td></tr>
+{% else %}<tr><td colspan="3" class="muted">Долгов нет</td></tr>{% endfor %}
+{% if r.debtors %}<tr class="foot"><td colspan="2">Общий долг</td><td class="n">{{ r.debt_total|money }}</td></tr>{% endif %}
+</table></div>
+{% endblock %}

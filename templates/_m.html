@@ -1,0 +1,18 @@
+{% macro csrf() %}<input type="hidden" name="_csrf" value="{{ csrf_token() }}">{% endmacro %}
+{% macro badge(st) %}<span class="badge b-{{ st }}">{{ STATUS[st] }}</span>{% endmacro %}
+{% macro sales_table(items, show_store=True) %}
+<div class="tablewrap"><table>
+<tr><th>№</th><th>Дата</th>{% if show_store %}<th>Магазин</th>{% endif %}<th class="n">Сумма</th><th class="n hide-m">Оплачено</th><th class="n">Долг</th><th>Статус</th></tr>
+{% for s in items %}
+<tr>
+ <td><a href="{{ url_for('sale_view', sale_id=s.id) }}">{{ s.id }}</a></td>
+ <td>{{ s.created_at|dt }}</td>
+ {% if show_store %}<td><a href="{{ url_for('store_view', sid=s.store_id) }}">{{ s.store.name }}</a></td>{% endif %}
+ <td class="n">{{ s.total|money }}</td>
+ <td class="n hide-m">{{ s.paid|money }}</td>
+ <td class="n {{ 'red' if s.debt > 0 }}">{{ s.debt|money }}</td>
+ <td>{{ badge(s.status) }}</td>
+</tr>
+{% else %}<tr><td colspan="7" class="muted">Продаж нет</td></tr>{% endfor %}
+</table></div>
+{% endmacro %}

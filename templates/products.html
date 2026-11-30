@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% from "_m.html" import csrf with context %}
+{% block title %}Товары{% endblock %}
+{% block content %}
+<h1>Товары</h1>
+<form method="post" class="card">{{ csrf() }}
+ <div class="row" style="align-items:end">
+  <div style="flex:2;min-width:200px"><label>Название нового товара</label><input name="name" required placeholder="Например, Эклер"></div>
+  <div style="flex:1;min-width:120px"><label>Цена, {{ CURRENCY }}</label><input name="price" inputmode="decimal" required></div>
+  <button class="btn">Добавить</button>
+ </div>
+</form>
+<form class="filters"><div class="field"><input name="q" value="{{ q }}" placeholder="Поиск товара"></div><button class="btn sec">Найти</button></form>
+<div class="tablewrap"><table>
+<tr><th>Товар</th><th class="n">Цена</th><th>Статус</th><th></th></tr>
+{% for p in items %}
+<tr><td>{{ p.name }}</td><td class="n">{{ p.price|money }}</td>
+<td>{% if p.active %}<span class="badge b-paid">В продаже</span>{% else %}<span class="badge b-off">Скрыт</span>{% endif %}</td>
+<td class="n"><a class="btn sec sm" href="{{ url_for('product_edit', pid=p.id) }}">Изменить</a></td></tr>
+{% else %}<tr><td colspan="4" class="muted">Товаров пока нет</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

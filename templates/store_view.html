@@ -1,0 +1,45 @@
+{% extends "base.html" %}{% from "_m.html" import csrf, sales_table with context %}
+{% block title %}{{ s.name }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('stores') }}">← Магазины</a></p>
+<div class="row"><h1>{{ s.name }}</h1><span class="spacer"></span>
+<a class="btn" href="{{ url_for('sale_new', store=s.id) }}">+ Продажа</a>
+<a class="btn sec" href="{{ url_for('store_edit', sid=s.id) }}">Изменить</a></div>
+<div class="grid">
+ <div class="stat bad"><div class="l">Текущий долг</div><div class="v">{{ t.debt|money }}</div></div>
+ <div class="stat"><div class="l">Всего продано</div><div class="v">{{ t.total|money }}</div><div class="s">{{ t.count }} продаж</div></div>
+ <div class="stat ok"><div class="l">Оплачено</div><div class="v">{{ t.paid|money }}</div></div>
+</div>
+<div class="cols">
+<div class="card"><div class="kv">
+ <div>Продавец</div><div>{{ s.contact_person or '—' }}</div>
+ <div>Телефон</div><div>{% if s.phone %}<a href="tel:{{ s.phone }}">{{ s.phone }}</a>{% else %}—{% endif %}</div>
+ <div>Адрес</div><div>{{ s.address or '—' }}</div>
+ <div>Примечание</div><div>{{ s.notes or '—' }}</div>
+</div></div>
+{% if t.debt > 0 %}
+<form method="post" action="{{ url_for('store_pay', sid=s.id) }}" class="card">{{ csrf() }}
+ <b>Внести оплату по долгу</b>
+ <p class="small muted">Сумма гасит сначала самые старые неоплаченные продажи.</p>
+ <div class="row" style="align-items:end">
+  <div style="flex:1;min-width:130px"><label>Сумма</label><input name="amount" inputmode="decimal" placeholder="{{ t.debt|num }}"></div>
+  <div style="flex:1;min-width:170px"><label>Дата</label><input type="datetime-local" name="paid_at" value="{{ now.strftime('%Y-%m-%dT%H:%M') }}"></div>
+ </div>
+ <div class="row" style="margin-top:10px">
+  <button class="btn">Внести</button>
+  <button class="btn sec" name="full" value="1" formnovalidate onclick="return confirm('Закрыть весь долг {{ t.debt|money }}?')">Закрыть весь долг</button>
+ </div>
+</form>
+{% endif %}
+</div>
+{% if unpaid %}<h2>Неоплаченные продажи</h2>{{ sales_table(unpaid, show_store=False) }}{% endif %}
+<h2>История продаж</h2>
+{{ sales_table(sales, show_store=False) }}
+<h2>История оплат</h2>
+<div class="tablewrap"><table>
+<tr><th>Дата</th><th>Продажа</th><th class="n">Сумма</th><th class="hide-m">Комментарий</th></tr>
+{% for p in payments %}<tr><td>{{ p.paid_at|dt }}</td><td><a href="{{ url_for('sale_view', sale_id=p.sale_id) }}">№{{ p.sale_id }}</a></td><td class="n green">{{ p.amount|money }}</td><td class="hide-m small muted">{{ p.note }}</td></tr>
+{% else %}<tr><td colspan="4" class="muted">Оплат нет</td></tr>{% endfor %}
+</table></div>
+{% if not t.count %}<form method="post" action="{{ url_for('store_delete', sid=s.id) }}" onsubmit="return confirm('Удалить магазин?')">{{ csrf() }}<button class="btn danger sm">Удалить магазин</button></form>{% endif %}
+{% endblock %}

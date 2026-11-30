@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% from "_m.html" import csrf, badge with context %}
+{% block title %}Продажа №{{ sale.id }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('sales') }}">← Продажи</a></p>
+<div class="row"><h1>Продажа №{{ sale.id }}</h1>{{ badge(sale.status) }}<span class="spacer"></span>
+<a class="btn sec" href="{{ url_for('sale_invoice', sale_id=sale.id) }}" target="_blank">🖨 Накладная</a></div>
+<div class="card"><div class="kv">
+ <div>Дата</div><div>{{ sale.created_at|dt }}</div>
+ <div>Магазин</div><div><a href="{{ url_for('store_view', sid=sale.store_id) }}">{{ sale.store.name }}</a>{% if sale.store.phone %} · <a href="tel:{{ sale.store.phone }}">{{ sale.store.phone }}</a>{% endif %}</div>
+ {% if sale.note %}<div>Комментарий</div><div>{{ sale.note }}</div>{% endif %}
+</div></div>
+<div class="tablewrap"><table>
+<tr><th>Товар</th><th class="n">Кол-во</th><th class="n">Цена на момент продажи</th><th class="n">Сумма</th></tr>
+{% for it in sale.items %}<tr><td>{{ it.product_name }}</td><td class="n">{{ it.quantity }} шт.</td><td class="n">{{ it.price|money }}</td><td class="n">{{ it.amount|money }}</td></tr>{% endfor %}
+<tr class="foot"><td colspan="3">Итого</td><td class="n">{{ sale.total|money }}</td></tr>
+<tr><td colspan="3">Оплачено</td><td class="n green">{{ sale.paid|money }}</td></tr>
+<tr><td colspan="3"><b>Остаток долга</b></td><td class="n {{ 'red' if sale.debt > 0 }}"><b>{{ sale.debt|money }}</b></td></tr>
+</table></div>
+
+{% if sale.debt > 0 %}
+<form method="post" action="{{ url_for('sale_pay', sale_id=sale.id) }}" class="card">{{ csrf() }}
+ <b>Зарегистрировать оплату</b>
+ <div class="row" style="align-items:end;margin-top:8px">
+  <div style="flex:1;min-width:130px"><label>Сумма</label><input name="amount" inputmode="decimal" placeholder="{{ sale.debt|num }}"></div>
+  <div style="flex:1;min-width:170px"><label>Дата</label><input type="datetime-local" name="paid_at" value="{{ now }}"></div>
+  <div style="flex:1;min-width:150px"><label>Комментарий</label><input name="note"></div>
+ </div>
+ <div class="row" style="margin-top:10px"><button class="btn">Внести оплату</button><button class="btn sec" name="full" value="1">Оплатить полностью ({{ sale.debt|money }})</button></div>
+</form>
+{% endif %}
+
+<h2>Оплаты по продаже</h2>
+<div class="tablewrap"><table>
+<tr><th>Дата</th><th class="n">Сумма</th><th>Комментарий</th><th></th></tr>
+{% for p in sale.payments %}<tr><td>{{ p.paid_at|dt }}</td><td class="n green">{{ p.amount|money }}</td><td class="small muted">{{ p.note }}</td>
+<td class="n"><form method="post" action="{{ url_for('payment_delete', pay_id=p.id) }}" class="inline" onsubmit="return confirm('Удалить эту оплату? Долг будет пересчитан.')">{{ csrf() }}<input type="hidden" name="back" value="{{ request.path }}"><button class="btn danger sm">Удалить</button></form></td></tr>
+{% else %}<tr><td colspan="4" class="muted">Оплат нет</td></tr>{% endfor %}
+</table></div>
+<form method="post" action="{{ url_for('sale_delete', sale_id=sale.id) }}" onsubmit="return confirm('Удалить продажу №{{ sale.id }} вместе с её оплатами?')">{{ csrf() }}<button class="btn danger sm">Удалить продажу</button></form>
+{% endblock %}

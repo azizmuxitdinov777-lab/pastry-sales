@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Магазины{% endblock %}
+{% block content %}
+<div class="row"><h1>Магазины</h1><span class="spacer"></span><a class="btn" href="{{ url_for('store_new') }}">+ Магазин</a></div>
+<form class="filters"><div class="field"><input name="q" value="{{ q }}" placeholder="Название, продавец, телефон, адрес"></div><button class="btn sec">Найти</button></form>
+<div class="tablewrap"><table>
+<tr><th>Магазин</th><th class="hide-m">Продавец</th><th>Телефон</th><th class="n hide-m">Продажи</th><th class="n">Долг</th></tr>
+{% for s in items %}{% set t = totals.get(s.id) %}
+<tr><td><a href="{{ url_for('store_view', sid=s.id) }}"><b>{{ s.name }}</b></a><div class="small muted">{{ s.address }}</div></td>
+<td class="hide-m">{{ s.contact_person }}</td><td>{% if s.phone %}<a href="tel:{{ s.phone }}">{{ s.phone }}</a>{% endif %}</td>
+<td class="n hide-m">{{ (t.total if t else 0)|money }}</td>
+<td class="n {{ 'red' if t and t.debt > 0 }}">{{ (t.debt if t else 0)|money }}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">Магазинов нет. Их можно добавить и прямо при оформлении продажи.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

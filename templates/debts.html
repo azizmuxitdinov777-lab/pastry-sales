@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Задолженности{% endblock %}
+{% block content %}
+<h1>Задолженности</h1>
+<div class="grid">
+ <div class="stat bad"><div class="l">Общий долг</div><div class="v">{{ total|money }}</div></div>
+ <div class="stat"><div class="l">Магазинов с долгом</div><div class="v">{{ rows|length }}</div></div>
+</div>
+<div class="tablewrap"><table>
+<tr><th>Магазин</th><th>Телефон</th><th class="n hide-m">Неоплач. продаж</th><th class="n">Долг</th><th></th></tr>
+{% for r in rows %}<tr><td><a href="{{ url_for('store_view', sid=r.Store.id) }}"><b>{{ r.Store.name }}</b></a><div class="small muted">{{ r.Store.contact_person }}</div></td>
+<td>{% if r.Store.phone %}<a href="tel:{{ r.Store.phone }}">{{ r.Store.phone }}</a>{% endif %}</td>
+<td class="n hide-m">{{ r.cnt }}</td><td class="n red">{{ r.debt|money }}</td>
+<td class="n"><a class="btn sm" href="{{ url_for('store_view', sid=r.Store.id) }}">Оплата</a></td></tr>
+{% else %}<tr><td colspan="5" class="muted">Задолженностей нет 🎉</td></tr>{% endfor %}
+{% if rows %}<tr class="foot"><td colspan="3">Итого</td><td class="n">{{ total|money }}</td><td></td></tr>{% endif %}
+</table></div>
+{% endblock %}
